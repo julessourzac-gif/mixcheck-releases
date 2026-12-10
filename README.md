@@ -10,7 +10,7 @@ MixCheck existe sous trois formes, toutes construites sur le même moteur d'anal
 
 | Forme | Usage |
 |---|---|
-| **Plugin** VST3 · AU · CLAP | Inséré sur le bus master du DAW : analyse pendant la lecture ou pendant l'export hors ligne. Les événements sont positionnés sur la timeline du DAW. |
+| **Plugin** VST3 · AU · AAX · CLAP | Inséré sur le bus master du DAW : analyse pendant la lecture ou pendant l'export hors ligne. Les événements sont positionnés sur la timeline du DAW. |
 | **Application** autonome (macOS, Windows) | Même interface que le plugin. Elle analyse un fichier audio, ou une entrée audio (carte son). |
 | **`mixcheck-cli`** | Analyse en ligne de commande : événements, loudness, normes et référence, rapports JSON / HTML et code de sortie pour les scripts de livraison ou la CI. |
 
@@ -18,11 +18,11 @@ MixCheck existe sous trois formes, toutes construites sur le même moteur d'anal
 
 ## Télécharger
 
-👉 **[Dernière version](../../releases/latest)** (page *Releases*, à droite) : actuellement **0.2.2**.
+👉 **[Dernière version](../../releases/latest)** (page *Releases*, à droite) : actuellement **0.2.6**.
 
 | Système | Fichier | Contenu |
 |---|---|---|
-| macOS (Apple Silicon et Intel) | `MixCheck-<version>-macOS.dmg` | Application, plug-ins AU, VST3, CLAP |
+| macOS 10.15 (Catalina) ou plus récent, Apple Silicon et Intel | `MixCheck-<version>-macOS.dmg` | Application, plug-ins AU, VST3, CLAP et AAX (Pro Tools) |
 | Windows | `MixCheck-<version>-Windows.zip` | Application, plug-ins VST3 et CLAP, outil en ligne de commande (pas encore publié pour la 0.2.x) |
 
 Chaque version est accompagnée de l'empreinte **SHA-256** du DMG (fichier `.sha256`), pour vérifier que le téléchargement est intact. Cette vérification est facultative :
@@ -34,10 +34,10 @@ shasum -a 256 ~/Downloads/MixCheck-<version>-macOS.dmg
 
 ### macOS
 1. Ouvrez le DMG et glissez **MixCheck.app** dans **Applications**.
-2. Double-cliquez sur **« Installer les plug-ins.command »** : il copie les plug-ins AU, VST3 et CLAP dans `~/Library/Audio/Plug-Ins`.
+2. Double-cliquez sur **« Installer les plug-ins.command »** : il copie les plug-ins AU, VST3 et CLAP dans `~/Library/Audio/Plug-Ins`, et l'AAX dans `/Library/Application Support/Avid/Audio/Plug-Ins` (le mot de passe administrateur est demandé pour ce dossier).
 3. Relancez le DAW. Les plug-ins se trouvent chez le fabricant **MixCheck**.
 
-L'application et les plug-ins sont **signés et notarisés par Apple** : macOS les ouvre normalement, après un simple message de confirmation au premier lancement.
+L'application et les plug-ins sont **signés et notarisés par Apple** : macOS les ouvre normalement, après un simple message de confirmation au premier lancement. L'AAX est en plus signé pour Pro Tools ; **aucun iLok n'est nécessaire**.
 
 ### Windows
 1. Décompressez le zip.
@@ -56,12 +56,12 @@ Pendant la bêta, MixCheck est **gratuit et entièrement débloqué**, sans limi
 
 Pour l'instant, une seule page : **les événements à écouter**. Les onglets Loudness, Référence et Normes sont masqués dans cette version.
 
-- Leur nombre par type, la timeline du fichier, **zoomable**, avec un bouton **lecture / stop**, des filtres par type et la liste (temps, type, canaux, valeur, durée, confiance).
+- Leur nombre par type, la timeline du fichier, **zoomable**, avec un bouton **lecture / stop**, des filtres par type (un clic sur un type n'affiche que celui-ci ; d'autres clics ajoutent ou retirent des types ; tout désélectionner réaffiche tout) et la liste (temps, type, canaux, valeur, durée, confiance).
 - Sélectionner un événement l'écoute **de 1 s avant à 1 s après**, puis la lecture s'arrête seule.
-- **Réglages** (roue crantée, en haut à droite) : activation et sensibilité de chaque détecteur, seuil true peak (-1, -2 ou -3 dBTP), analyse dans le DAW (seulement pendant la lecture, remise à zéro à chaque lecture) et **LINK DAW** (lien avec la timeline du DAW). **Analyse** applique les réglages au fichier affiché. **Français / English** (en haut à droite des Réglages) choisit la langue de l'interface, des exports et des marqueurs : le choix est enregistré et s'applique tout de suite (par défaut, la langue du système). **Vérifier les mises à jour au lancement** active ou coupe la notification de nouvelle version ; la **version installée** y est affichée.
+- **Réglages** (roue crantée, en haut à droite) : activation et sensibilité de chaque détecteur, seuil true peak (0, -1, -2 ou -3 dBTP), **seuil d'affichage des défauts** (voir plus bas), analyse dans le DAW (seulement pendant la lecture, remise à zéro à chaque lecture) et **LINK DAW** (lien avec la timeline du DAW). **Analyse** applique les réglages au fichier affiché. **Français / English** (en haut à droite des Réglages) choisit la langue de l'interface, des exports et des marqueurs : le choix est enregistré et s'applique tout de suite (par défaut, la langue du système). **Vérifier les mises à jour au lancement** active ou coupe la notification de nouvelle version ; la **version installée** y est affichée.
 
 - **Thème sombre ou clair** : bouton lune / soleil en haut à droite. Le choix est mémorisé ; au premier lancement, MixCheck suit le thème du système.
-- **Export** (à droite de la ligne du fichier, à côté de **Analyse**) : CSV, marqueurs MIDI, Reaper ou Audacity, ou **marqueurs dans le fichier pour iZotope RX** (voir plus bas).
+- **Export** (à droite de la ligne du fichier, à côté de **Analyse**) : CSV, marqueurs MIDI, Reaper ou Audacity, ou **Ouvrir dans iZotope RX**, en tête du menu (copie avec marqueurs ouverte dans RX, voir plus bas).
 - **Mise à jour x.y.z** (en haut à droite) : apparaît quand une version plus récente est publiée (voir *Mises à jour*).
 - **Pastille ambre** sur la roue crantée : le début de session du lien DAW n'est pas renseigné (voir *Lien avec le DAW*).
 - Polices **Inter** et **JetBrains Mono**, embarquées.
@@ -87,6 +87,11 @@ Les détecteurs s'activent dans les **Réglages** ; clics et pops, thumps et sil
 **Silences sans ambiance** (dialogue)
 - **Silence numérique** : le son tombe à zéro au milieu du programme, typiquement un trou de montage sans ambiance de comblement. Le silence de tête et de fin est normal et n'est pas signalé.
 - **Trou d'ambiance** : le fond sonore chute nettement sous l'ambiance mesurée autour, sans aller jusqu'au zéro. Causes typiques : raccord sans ambiance, gate ou débruitage trop agressif.
+- **Respiration coupée** : un raccord de montage tombe au milieu d'une respiration, qui démarre ou s'arrête net sur l'ambiance au lieu de monter et descendre progressivement. Seuls les souffles proches de la parole sont signalés.
+- **Saut d'ambiance** : dans une pause, le fond change d'un coup (6 dB ou plus), typiquement au raccord entre deux prises. Le saut peut être caché sous un souffle ou un bruit bref.
+- **Mot coupé** : un raccord tombe dans un mot, qui démarre ou s'arrête net sur l'ambiance, sans l'attaque ni la chute naturelles de la voix.
+
+**Seuil d'affichage des défauts** (Réglages, « SEUIL ») : masque les défauts plus faibles qu'un niveau choisi (-70 à -30 dBFS), pour ne garder que ceux qui s'entendent. Il porte sur les clics, pops, thumps, respirations et mots coupés, ronflettes et tonalités, mesurés à leur propre niveau. Les autres défauts (écrêtage, true peak, phase, silences, trous et sauts d'ambiance, offset DC, coupures) restent toujours affichés. Le seuil s'applique tout de suite, sans nouvelle analyse, à la liste, à la timeline, aux marqueurs, aux exports et à la conformité ; le nombre de défauts masqués est indiqué. Par défaut : aucun seuil.
 
 **Livraison TV** (contrôles courants des QC broadcast : EBU QC, Netflix, diffuseurs)
 - **Ronflette** : raie stable à 50 ou 60 Hz, ou à leurs harmoniques (100, 150, 120, 180 Hz), pendant au moins 6 s, au-dessus de -80 dBFS. Une note de musique tenue n'est pas prise pour le secteur.
@@ -95,7 +100,7 @@ Les détecteurs s'activent dans les **Réglages** ; clics et pops, thumps et sil
 - **Début / fin coupés** (fichiers) : le fichier commence ou finit en plein signal, sans silence ni fondu.
 
 **Crêtes**
-- Dépassements du seuil **true peak** (ITU-R BS.1770-4, suréchantillonnage ×4), réglable à -1, -2 ou -3 dBTP.
+- Dépassements du seuil **true peak** (ITU-R BS.1770-4, suréchantillonnage ×4), réglable à 0, -1, -2 ou -3 dBTP.
 
 ### Mesures et conformité, en ligne de commande pour l'instant
 
@@ -128,22 +133,20 @@ Ces mesures figurent dans les rapports HTML et JSON de `mixcheck-cli`. Leurs ong
 ## Exports
 
 Bouton **Export**, à droite de la ligne du fichier :
+- **Ouvrir dans iZotope RX** (en gras, en tête du menu) : copie du fichier avec marqueurs, ouverte dans RX, voir ci-dessous ;
 - **Événements CSV** ;
-- marqueurs pour le DAW : **Marqueurs MIDI** (Pro Tools, Logic, Cubase…), **Marqueurs Reaper** (CSV), **Labels Audacity** ;
-- **Marqueurs dans le fichier (iZotope RX)** : voir ci-dessous.
+- marqueurs pour le DAW : **Marqueurs MIDI** (Pro Tools, Logic, Cubase…), **Marqueurs Reaper** (CSV), **Labels Audacity**.
 
 Les rapports **HTML** (lisible) et **JSON** (complet) sont produits par la ligne de commande (`--html`, `--json`).
 
-### Marqueurs pour iZotope RX
-En mode Fichier, **Export › Marqueurs dans le fichier (iZotope RX)…** ouvre une fenêtre où l'on coche les **types d'événements** à marquer (au départ : ceux affichés par les filtres). Chaque événement devient un marqueur inscrit dans le WAV (chunks `cue` et `adtl`, lus par iZotope RX, WaveLab, Sound Forge, Audition) ; les défauts d'au moins 0,1 s deviennent des **régions**. Le nom du marqueur reprend la description de l'événement (« Clic (L) -8,6 dBFS »), en ASCII pour s'afficher partout.
+### Ouvrir dans iZotope RX
+En mode Fichier, **Export › Ouvrir dans iZotope RX** enregistre une **copie** du fichier avec un marqueur par événement, puis l'ouvre directement dans RX, sans fenêtre intermédiaire.
 
-- **Écrire dans le fichier** : ajoute les marqueurs au fichier analysé. L'audio et les autres métadonnées (horodatage BWF, iXML…) sont recopiés à l'identique ; les marqueurs déjà présents sont remplacés.
-- **Enregistrer une copie…** : écrit un nouveau WAV, l'original reste intact. Un fichier AIFF, FLAC ou MP3 est converti en WAV (24 bits, ou 32 bits flottants).
+- **Événements marqués** : ceux des types que les filtres de la liste affichent (sans filtre, tous), au-dessus du seuil d'affichage.
+- **Copie** : `nom-marqueurs.wav`, à côté du fichier analysé, qui reste intact. Une copie précédente du même nom est remplacée. Un fichier AIFF, FLAC ou MP3 est converti en WAV (24 bits, ou 32 bits flottants).
+- **Marqueurs** : inscrits dans le WAV (chunks `cue` et `adtl`, lus par iZotope RX, WaveLab, Sound Forge, Audition) ; les défauts d'au moins 0,1 s deviennent des **régions**. Le nom du marqueur reprend la description de l'événement (« Clic (L) -8,6 dBFS »), en ASCII pour s'afficher partout.
+- **Application** : MixCheck lance la version de RX la plus récente installée (macOS : `/Applications/iZotope RX … Audio Editor.app` ; Windows : `Program Files\iZotope\…`). Si RX est introuvable, MixCheck demande une fois de choisir l'application ; le choix est enregistré.
 - Limite : WAV de moins de 4 Go (les fichiers RF64 ne sont pas pris en charge).
-
-- **Ouvrir automatiquement dans RX** (case à côté de **Enregistrer une copie…**) : une fois les marqueurs écrits (dans le fichier ou dans la copie), le fichier s'ouvre directement dans RX. Le choix est enregistré et retrouvé aux ouvertures suivantes. MixCheck lance la version la plus récente installée (macOS : `/Applications/iZotope RX … Audio Editor.app` ; Windows : `Program Files\iZotope\…`) ; **Choisir… / Changer…** désigne une autre application.
-
-![Marqueurs pour iZotope RX](docs/images/marqueurs-rx.png)
 
 Dans RX, les marqueurs apparaissent sur la timeline et dans la fenêtre *Markers & Regions*. Si le fichier y est déjà ouvert, fermez-le d'abord pour relire les nouveaux marqueurs.
 
@@ -171,6 +174,7 @@ En mode fichier, la page affiche la forme d'onde du fichier avec les événement
 - **Lecture / stop** : le bouton ▶ / ■, ou la barre d'espace. Un clic sur la forme d'onde lance la lecture depuis ce point.
 - **Zoom** : molette ou pincement sur la forme d'onde (autour du pointeur), boutons **−**, **+** et **Tout**. Un double-clic sur un événement cadre son extrait. Au zoom fort, la forme d'onde est relue dans le fichier jusqu'à l'échantillon, ce qui rend visibles les clics les plus courts.
 - **Se déplacer** : glisser la forme d'onde, Maj + molette, défilement horizontal du pavé tactile ou barre de défilement. En lecture, la vue suit la tête de lecture.
+- **Forme d'onde / Spectrogramme** : deux boutons basculent l'affichage de la timeline (spectrogramme : fréquences en échelle logarithmique). La poignée sous la timeline règle sa hauteur : glisser pour la changer, double-clic pour revenir à la hauteur automatique. Les deux choix sont mémorisés.
 
 Un double-clic sur un événement envoie aussi le DAW à cet endroit. Le début du fichier dans la session est pris dans son **horodatage BWF** (écrit par Pro Tools à chaque bounce) ; sans horodatage, le fichier est supposé commencer au début de la session, sinon réglez « Début du fichier » dans **LINK DAW**. Dans le DAW, le fichier ne remplace la sortie du plugin que pendant son écoute : dès qu'elle s'arrête, le mix repasse de lui-même.
 
@@ -207,6 +211,9 @@ mixcheck-cli mix.wav -p spotify,ebu-r128 -r reference.wav --html rapport.html --
 ```
 ```bash
 mixcheck-cli mix.wav --wav-markers mix-marqueurs.wav --marker-types click,pop,clipping
+```
+```bash
+mixcheck-cli mix.wav --min-level -50 --csv evenements.csv
 ```
 ```bash
 mixcheck-cli --list-profiles
